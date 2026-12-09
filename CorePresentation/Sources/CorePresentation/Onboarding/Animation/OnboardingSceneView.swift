@@ -1,3 +1,10 @@
+//
+//  OnboardingSceneView.swift
+//  CorePresentation
+//
+//  Created by Anton Cherkasov on 20.11.2026.
+//
+
 import SwiftUI
 
 @MainActor struct OnboardingSceneView {

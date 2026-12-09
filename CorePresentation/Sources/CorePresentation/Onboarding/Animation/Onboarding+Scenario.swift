@@ -1,5 +1,14 @@
+//
+//  Onboarding+Scenario.swift
+//  CorePresentation
+//
+//  Created by Anton Cherkasov on 20.11.2026.
+//
+
 import DesignSystem
 import Foundation
+
+typealias Wait = Onboarding.Wait
 
 // MARK: - Reference scenarios
 extension Onboarding {

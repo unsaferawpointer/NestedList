@@ -1,3 +1,10 @@
+//
+//  OnboardingPlayer.swift
+//  CorePresentation
+//
+//  Created by Anton Cherkasov on 20.11.2026.
+//
+
 import Observation
 import SwiftUI
 

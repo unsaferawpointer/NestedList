@@ -1,3 +1,10 @@
+//
+//  OnboardingScenario.swift
+//  CorePresentation
+//
+//  Created by Anton Cherkasov on 20.11.2026.
+//
+
 import Foundation
 
 /// A prepared, in-memory demonstration. Retain it for the lifetime of a scene.

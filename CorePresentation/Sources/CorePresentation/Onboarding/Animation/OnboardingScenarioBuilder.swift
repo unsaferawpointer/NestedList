@@ -1,3 +1,10 @@
+//
+//  OnboardingScenarioBuilder.swift
+//  CorePresentation
+//
+//  Created by Anton Cherkasov on 20.11.2026.
+//
+
 @resultBuilder
 enum OnboardingScenarioBuilder { }
 
@@ -8,7 +15,7 @@ extension OnboardingScenarioBuilder {
 		[.wait(expression)]
 	}
 
-	static func buildExpression(_ expression: Change) -> [Operation] {
+	static func buildExpression(_ expression: Onboarding.Change) -> [Operation] {
 		[.change(expression)]
 	}
 
@@ -35,7 +42,7 @@ extension OnboardingScenarioBuilder {
 	enum Operation {
 
 		case wait(Wait)
-		case change(Change)
+		case change(Onboarding.Change)
 
 		var duration: Duration {
 			switch self {
