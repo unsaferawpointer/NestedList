@@ -76,21 +76,23 @@ import Testing
 		#expect(sut.isCompleted == true)
 	}
 
-	@Test func navigation_preservesEachPreparedScenarioWhenReturningToPage() {
+	@Test func navigation_preservesStateAndStepsWhenReturningToPage() {
 		// Arrange
 		let sut = makeSUT(analytics: OnboardingAnalyticsMock())
-		let firstScenario = sut.feature.scenario
-		let secondScenario = sut.features[1].scenario
+		let firstFeature = sut.feature
+		let secondFeature = sut.features[1]
 
 		// Act
 		sut.primaryAction()
-		let selectedScenario = sut.feature.scenario
+		let selectedFeature = sut.feature
 		sut.back()
 
 		// Assert
-		#expect(selectedScenario.id == secondScenario.id)
-		#expect(sut.feature.scenario.id == firstScenario.id)
-		#expect(sut.feature.scenario.steps == firstScenario.steps)
+		#expect(selectedFeature.id == secondFeature.id)
+		#expect(sut.feature.id == firstFeature.id)
+		#expect(sut.feature.initial == firstFeature.initial)
+		#expect(sut.feature.finalState == firstFeature.finalState)
+		#expect(sut.feature.steps.map(\.duration) == firstFeature.steps.map(\.duration))
 		#expect(!sut.isCompleted)
 	}
 }

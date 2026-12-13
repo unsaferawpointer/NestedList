@@ -16,7 +16,8 @@ public extension Onboarding {
 
 		let title: String
 		let subtitle: String
-		let scenario: OnboardingScenario
+		let initial: OnboardingList
+		let steps: [Onboarding.Step<OnboardingList>]
 
 		// MARK: - Initialization
 
@@ -29,13 +30,23 @@ public extension Onboarding {
 			self.id = id
 			self.title = title
 			self.subtitle = subtitle
-			self.scenario = scenario.makeScenario()
+			let initial = scenario.makeInitialState()
+			self.initial = initial
+			self.steps = scenario.makeSteps(initial: initial)
 		}
 	}
 }
 
 // MARK: - Identifiable
 extension Onboarding.Feature: Identifiable { }
+
+// MARK: - Static presentation
+extension Onboarding.Feature {
+
+	var finalState: OnboardingList {
+		Onboarding.Step.finalState(from: initial, steps: steps)
+	}
+}
 
 // MARK: - Nested data structs
 public extension Onboarding.Feature {
@@ -50,14 +61,27 @@ public extension Onboarding.Feature {
 // MARK: - Private methods
 private extension Onboarding.Feature.Scenario {
 
-	@MainActor func makeScenario() -> OnboardingScenario {
+	@MainActor func makeInitialState() -> OnboardingList {
 		switch self {
 		case .subitems:
-			Onboarding.makeSubitemsScenario()
+			return OnboardingList(items: OnboardingItemsFactory.makeItems())
 		case .customization:
-			Onboarding.makeCustomizationScenario()
+			let initial = Self.subitems.makeInitialState()
+			return Onboarding.Step.finalState(from: initial, steps: Onboarding.makeSubitemsSteps(initial: initial))
 		case .mirrors:
-			Onboarding.makeMirrorsScenario()
+			let initial = Self.customization.makeInitialState()
+			return Onboarding.Step.finalState(from: initial, steps: Onboarding.makeCustomizationSteps())
+		}
+	}
+
+	@MainActor func makeSteps(initial: OnboardingList) -> [Onboarding.Step<OnboardingList>] {
+		switch self {
+		case .subitems:
+			Onboarding.makeSubitemsSteps(initial: initial)
+		case .customization:
+			Onboarding.makeCustomizationSteps()
+		case .mirrors:
+			Onboarding.makeMirrorsSteps(initial: initial)
 		}
 	}
 }

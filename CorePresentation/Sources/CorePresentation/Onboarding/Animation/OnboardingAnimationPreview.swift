@@ -9,14 +9,15 @@ import SwiftUI
 
 @MainActor private struct OnboardingAnimationPreview {
 
-	@State private var scenario: OnboardingScenario
+	@State private var feature: Onboarding.Feature
 
 	let isActive: Bool
+	let showsFinalState: Bool
 
-	init(scenario: OnboardingScenario, isActive: Bool = true, showsFinalState: Bool = false) {
+	init(scenario: Onboarding.Feature.Scenario, isActive: Bool = true, showsFinalState: Bool = false) {
 		self.isActive = isActive
-		let prepared = showsFinalState ? scenario.staticFinalState : scenario
-		self._scenario = State(initialValue: prepared)
+		self.showsFinalState = showsFinalState
+		self._feature = State(initialValue: Onboarding.Feature(title: "", subtitle: "", scenario: scenario))
 	}
 }
 
@@ -25,9 +26,11 @@ extension OnboardingAnimationPreview: View {
 
 	var body: some View {
 		OnboardingSceneView(
-			scenario: scenario,
+			initial: showsFinalState ? feature.finalState : feature.initial,
+			steps: showsFinalState ? [] : feature.steps,
 			isActive: isActive
 		)
+			.id(feature.id)
 			.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 			.environment(\.scenePhase, .active)
 	}
@@ -35,26 +38,26 @@ extension OnboardingAnimationPreview: View {
 
 #Preview("Subitems: add, collapse and expand") {
 	OnboardingAnimationPreview(
-		scenario: Onboarding.makeSubitemsScenario()
+		scenario: .subitems
 	)
 }
 
 #Preview("Item customization") {
 	OnboardingAnimationPreview(
-		scenario: Onboarding.makeCustomizationScenario()
+		scenario: .customization
 	)
 }
 
 #Preview("Mirrors") {
 	OnboardingAnimationPreview(
-		scenario: Onboarding.makeMirrorsScenario()
+		scenario: .mirrors
 	)
 }
 
 #Preview("Reduced motion") {
 	// The accessibility environment value is read-only. Preview its static result.
 	OnboardingAnimationPreview(
-		scenario: Onboarding.makeMirrorsScenario(),
+		scenario: .mirrors,
 		isActive: false,
 		showsFinalState: true
 	)
@@ -62,7 +65,7 @@ extension OnboardingAnimationPreview: View {
 
 #Preview("Inactive scene") {
 	OnboardingAnimationPreview(
-		scenario: Onboarding.makeSubitemsScenario(),
+		scenario: .subitems,
 		isActive: false
 	)
 }

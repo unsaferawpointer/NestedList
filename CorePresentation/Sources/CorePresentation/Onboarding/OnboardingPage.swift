@@ -2,9 +2,7 @@ import SwiftUI
 
 @MainActor struct OnboardingPage {
 
-	let title: String
-	let subtitle: String
-	let scenario: OnboardingScenario
+	let feature: Onboarding.Feature
 	var isActive = true
 }
 
@@ -24,7 +22,8 @@ extension OnboardingPage: View {
 private extension OnboardingPage {
 
 	var illustration: some View {
-		OnboardingSceneView(scenario: scenario, isActive: isActive)
+		OnboardingSceneView(initial: feature.initial, steps: feature.steps, isActive: isActive)
+			.id(feature.id)
 			.padding(.horizontal, 24)
 			.padding(.top, 24)
 			.frame(maxWidth: 420, maxHeight: .infinity)
@@ -36,12 +35,12 @@ private extension OnboardingPage {
 
 	var textContent: some View {
 		VStack(spacing: 8) {
-			Text(title)
+			Text(feature.title)
 				.font(.title.bold())
 				.foregroundStyle(.primary)
 				.accessibilityAddTraits(.isHeader)
 
-			Text(subtitle)
+			Text(feature.subtitle)
 				.font(.title3)
 				.foregroundStyle(.secondary)
 		}
@@ -57,15 +56,10 @@ private extension OnboardingPage {
 
 @MainActor private struct OnboardingPagePreview {
 
-	@State private var scenario: OnboardingScenario
+	@State private var feature: Onboarding.Feature
 
-	let title: String
-	let subtitle: String
-
-	init(title: String, subtitle: String, scenario: OnboardingScenario) {
-		self.title = title
-		self.subtitle = subtitle
-		self._scenario = State(initialValue: scenario)
+	init(title: String, subtitle: String, scenario: Onboarding.Feature.Scenario) {
+		self._feature = State(initialValue: Onboarding.Feature(title: title, subtitle: subtitle, scenario: scenario))
 	}
 }
 
@@ -73,7 +67,7 @@ private extension OnboardingPage {
 extension OnboardingPagePreview: View {
 
 	var body: some View {
-		OnboardingPage(title: title, subtitle: subtitle, scenario: scenario)
+		OnboardingPage(feature: feature)
 			.environment(\.scenePhase, .active)
 			#if os(macOS)
 			.frame(width: 680, height: 540)
@@ -86,7 +80,7 @@ extension OnboardingPagePreview: View {
 	OnboardingPagePreview(
 		title: "Organize with subitems",
 		subtitle: "Create nested lists and collapse branches to focus on what matters.",
-		scenario: Onboarding.makeSubitemsScenario()
+		scenario: .subitems
 	)
 }
 
@@ -94,7 +88,7 @@ extension OnboardingPagePreview: View {
 	OnboardingPagePreview(
 		title: "Make every item yours",
 		subtitle: "Choose icons and colors, and cross off completed tasks.",
-		scenario: Onboarding.makeCustomizationScenario()
+		scenario: .customization
 	)
 }
 
@@ -102,6 +96,6 @@ extension OnboardingPagePreview: View {
 	OnboardingPagePreview(
 		title: "Keep items in sync",
 		subtitle: "Edit an item in one place and see its mirrors update together.",
-		scenario: Onboarding.makeMirrorsScenario()
+		scenario: .mirrors
 	)
 }

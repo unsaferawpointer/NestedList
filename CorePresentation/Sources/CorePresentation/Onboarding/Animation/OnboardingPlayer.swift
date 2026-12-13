@@ -8,23 +8,27 @@
 import Observation
 import SwiftUI
 
-/// Repeats one prepared scenario until its owning task is cancelled.
+/// Repeats steps from the initial state until its owning task is cancelled.
+/// State should have value semantics so each cycle can restore its initial value.
 @MainActor @Observable
-final class OnboardingPlayer {
+final class OnboardingPlayer<T> {
 
-	private(set) var items: [OnboardingItem]
+	private(set) var state: T
 
-	private let scenario: OnboardingScenario
+	private let initial: T
+	private let steps: [Onboarding.Step<T>]
 	private let sleep: @MainActor (Duration) async throws -> Void
 
 	init(
-		scenario: OnboardingScenario,
+		initial: T,
+		steps: [Onboarding.Step<T>],
 		sleep: @escaping @MainActor (Duration) async throws -> Void = {
 			try await ContinuousClock().sleep(for: $0)
 		}
 	) {
-		self.scenario = scenario
-		self.items = scenario.initial
+		self.initial = initial
+		self.state = initial
+		self.steps = Onboarding.Step<T>.validateDurations(in: steps) ? steps : []
 		self.sleep = sleep
 	}
 }
@@ -34,17 +38,17 @@ extension OnboardingPlayer {
 
 	/// The presentation owns a single task and cancels it before restarting.
 	func run() async {
-		guard !scenario.steps.isEmpty else {
+		guard !steps.isEmpty else {
 			return
 		}
 		do {
 			while !Task.isCancelled {
-				publish(scenario.initial)
-				for step in scenario.steps {
+				publish { $0 = initial }
+				for step in steps {
 					try Task.checkCancellation()
-					let duration = step.duration
-					if case let .change(target, transition) = step {
-						publish(target, transition: transition)
+					let duration = step.duration ?? .zero
+					if let transform = step.transform {
+						publish(transform, duration: step.duration)
 					}
 					if duration > .zero {
 						try await sleep(duration)
@@ -61,18 +65,24 @@ extension OnboardingPlayer {
 private extension OnboardingPlayer {
 
 	func publish(
-		_ items: [OnboardingItem],
-		transition: OnboardingScenario.Transition? = nil
+		_ transform: (inout T) -> Void,
+		duration: Duration? = nil
 	) {
-		let transition = transition.flatMap {
-			$0.duration > .zero ? $0 : nil
-		}
-		var transaction = Transaction(
-			animation: transition?.animation
-		)
-		transaction.disablesAnimations = transition == nil
+		let animation = animation(for: duration)
+		var transaction = Transaction(animation: animation)
+		transaction.disablesAnimations = animation == nil
 		withTransaction(transaction) {
-			self.items = items
+			transform(&state)
 		}
+	}
+
+	func animation(for duration: Duration?) -> Animation? {
+		guard let duration, duration > .zero else {
+			return nil
+		}
+		let components = duration.components
+		let seconds = Double(components.seconds)
+			+ Double(components.attoseconds) / 1e18
+		return .easeInOut(duration: seconds)
 	}
 }

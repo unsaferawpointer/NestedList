@@ -41,9 +41,7 @@ extension OnboardingView: View {
 				ForEach(viewModel.pageIndices, id: \.self) { pageIndex in
 					let feature = viewModel.features[pageIndex]
 					OnboardingPage(
-						title: feature.title,
-						subtitle: feature.subtitle,
-						scenario: feature.scenario,
+						feature: feature,
 						isActive: viewModel.currentPage == pageIndex && !viewModel.isCompleted
 					)
 					.tag(pageIndex)
@@ -76,9 +74,7 @@ extension OnboardingView: View {
 	public var body: some View {
 		VStack(spacing: 0) {
 			OnboardingPage(
-				title: viewModel.feature.title,
-				subtitle: viewModel.feature.subtitle,
-				scenario: viewModel.feature.scenario,
+				feature: viewModel.feature,
 				isActive: !viewModel.isCompleted
 			)
 			.id(viewModel.id)
