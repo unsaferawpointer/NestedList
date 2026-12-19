@@ -1,6 +1,40 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "onboarding-item-release-checklist-title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare release checklist"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготовить чек-лист выпуска"
+          }
+        }
+      }
+    },
+    "onboarding-item-release-checklist-for-launch-title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare release checklist for launch"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготовить чек-лист запуска"
+          }
+        }
+      }
+    },
     "onboarding-item-projects-title": {
       "extractionState": "manual",
       "localizations": {

@@ -18,7 +18,7 @@ extension Onboarding {
 			assertionFailure("Missing onboarding parent")
 			return []
 		}
-		let text = "Prepare release checklist"
+		let text = OnboardingItemsLocalization().releaseChecklistTitle
 		let newItem = OnboardingItemBuilder(title: .init(value: "", showsCaret: true))
 			.icon(.init(name: .asteriskPoint, token: .primary))
 			.selected()
@@ -44,13 +44,13 @@ extension Onboarding {
 
 	static func makeMirrorsSteps(initial: T) -> [Step<T>] {
 		guard
-			let original = initial.item(id: String.releaseChecklist),
+			initial.item(id: String.releaseChecklist) != nil,
 			initial.item(id: String.today) != nil
 		else {
 			assertionFailure("Missing onboarding mirror source or destination")
 			return []
 		}
-		let text = original.title.value + " for launch"
+		let text = OnboardingItemsLocalization().releaseChecklistForLaunchTitle
 		return [
 			Step { list in
 				list.setTitle("", for: [String.releaseChecklist])

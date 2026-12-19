@@ -8,9 +8,29 @@
 import DesignSystem
 import SwiftUI
 
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
+
 struct OnboardingItemView {
 
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.itemScale) private var scale
+
+	@ScaledMetric(relativeTo: .body) private var bodyFontSize = TextStyle.body.defaultPointSize
+	@ScaledMetric(relativeTo: .callout) private var calloutFontSize = TextStyle.callout.defaultPointSize
+	@ScaledMetric(relativeTo: .headline) private var headlineFontSize = TextStyle.headline.defaultPointSize
+
+	#if os(macOS)
+	@ScaledMetric(relativeTo: .caption) private var captionFontSize = NSFont.preferredFont(forTextStyle: .caption1).pointSize
+	#else
+	@ScaledMetric(relativeTo: .caption) private var captionFontSize = UIFont.preferredFont(
+		forTextStyle: .caption1,
+		compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)
+	).pointSize
+	#endif
 
 	let model: OnboardingItem
 }
@@ -19,16 +39,16 @@ struct OnboardingItemView {
 extension OnboardingItemView: View {
 
 	var body: some View {
-		HStack(alignment: .firstTextBaseline, spacing: 4) {
+		HStack(alignment: .firstTextBaseline, spacing: 4 * scale) {
 			Image(
 				systemName: model.state == .expanded
 					? "chevron.down"
 					: "chevron.forward"
 			)
-			.font(.caption.weight(.semibold))
+			.font(.system(size: captionFontSize * scale, weight: .semibold))
 			.foregroundStyle(.secondary)
 			.opacity(model.state == .leaf ? 0 : 1)
-			.frame(width: 12)
+			.frame(width: 12 * scale)
 
 			icon(model.icon)
 				.font(font(for: model.title.style))
@@ -36,7 +56,7 @@ extension OnboardingItemView: View {
 				.symbolEffect(.bounce, value: model.icon.name)
 				.symbolEffectsRemoved(reduceMotion)
 
-			VStack(alignment: .leading, spacing: 2) {
+			VStack(alignment: .leading, spacing: 2 * scale) {
 				text(model.title)
 				if let subtitle = model.subtitle {
 					text(subtitle)
@@ -46,15 +66,15 @@ extension OnboardingItemView: View {
 
 			if model.showsTrailingDisclosure {
 				Image(systemName: "chevron.forward")
-					.font(.caption.weight(.semibold))
+					.font(.system(size: captionFontSize * scale, weight: .semibold))
 					.foregroundStyle(.tertiary)
 			}
 		}
-		.padding(.leading, leadingPadding + CGFloat(max(0, model.level)) * 16)
-		.padding(.trailing, leadingPadding)
-		.padding(.vertical, verticalPadding)
+		.padding(.leading, (leadingPadding + CGFloat(max(0, model.level)) * 16) * scale)
+		.padding(.trailing, leadingPadding * scale)
+		.padding(.vertical, verticalPadding * scale)
 		.background {
-			RoundedRectangle(cornerRadius: 8)
+			RoundedRectangle(cornerRadius: 8 * scale)
 				.fill(
 					model.isSelected
 						? Color.accentColor.opacity(0.15)
@@ -109,11 +129,18 @@ private extension OnboardingItemView {
 	}
 
 	func font(for style: TextStyle) -> Font {
-		switch style {
-		case .body:		.body
-		case .callout:	.callout
-		case .headline:	.headline
+		let pointSize = switch style {
+		case .body:		bodyFontSize
+		case .callout:	calloutFontSize
+		case .headline:	headlineFontSize
 		}
+		#if os(macOS)
+		let font = NSFont.preferredFont(forTextStyle: style.value)
+		return Font(NSFont(descriptor: font.fontDescriptor, size: pointSize * scale) ?? font)
+		#else
+		let font = UIFont.preferredFont(forTextStyle: style.value)
+		return Font(font.withSize(pointSize * scale))
+		#endif
 	}
 }
 
@@ -133,6 +160,21 @@ private extension OnboardingItemView {
 		3
 		#else
 		8
+		#endif
+	}
+}
+
+// MARK: - Font metrics
+private extension TextStyle {
+
+	var defaultPointSize: CGFloat {
+		#if os(macOS)
+		NSFont.preferredFont(forTextStyle: value).pointSize
+		#else
+		UIFont.preferredFont(
+			forTextStyle: value,
+			compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)
+		).pointSize
 		#endif
 	}
 }
@@ -158,7 +200,7 @@ private extension OnboardingItemView {
 }
 
 #Preview("List") {
-	let items = OnboardingItemsFactory.makeItems()
+	let items = OnboardingItemsFactory.makeItems(for: .customization)
 	List {
 		ForEach(items) { item in
 			OnboardingItemView(model: item)
@@ -170,4 +212,16 @@ private extension OnboardingItemView {
 	}
 	.listStyle(.plain)
 	.environment(\.defaultMinListRowHeight, 0)
+}
+
+#Preview("Scaled list") {
+	let items = OnboardingItemsFactory.makeItems(for: .customization)
+	ScrollView {
+		VStack(spacing: 0) {
+			ForEach(items) { item in
+				OnboardingItemView(model: item)
+			}
+		}
+	}
+	.environment(\.itemScale, 1.5)
 }

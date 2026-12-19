@@ -21,14 +21,17 @@ extension OnboardingFactoryTests {
 		let subitems = try #require(result.first)
 		let customization = try #require(result.dropFirst().first)
 		let mirrors = try #require(result.last)
-		#expect(subitems.initial.items.count == 12)
-		#expect(subitems.finalState.items.count == 13)
-		#expect(customization.initial.items.count == 13)
+		#expect(subitems.initial.items.count == 4)
+		#expect(subitems.finalState.items.count == 5)
+		#expect(customization.initial.items.count == 5)
 		#expect(customization.finalState.items.first { $0.id == String.projects }?.icon.name == .squareStack)
 		#expect(customization.finalState.items.first { $0.id == String.today }?.icon == .init(name: .calendar, token: .red))
 		#expect(customization.finalState.items.first { $0.id == String.releaseChecklist }?.title.strikethrough == true)
+		#expect(customization.finalState.items.count == 5)
+		#expect(mirrors.initial.items.count == 4)
+		#expect(mirrors.finalState.items.count == 5)
 		#expect(!mirrors.initial.items.contains { $0.id == String.releaseChecklistMirror })
-		#expect(mirrors.finalState.items.first { $0.id == String.releaseChecklistMirror }?.title.value == "Prepare release checklist for launch")
+		#expect(mirrors.finalState.items.first { $0.id == String.releaseChecklistMirror }?.title.value == OnboardingItemsLocalization().releaseChecklistForLaunchTitle)
 	}
 
 	@Test func feature_keepsInitialStateAndStepsOnCopy() {

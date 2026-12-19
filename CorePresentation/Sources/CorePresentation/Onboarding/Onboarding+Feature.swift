@@ -58,20 +58,14 @@ public extension Onboarding.Feature {
 	}
 }
 
+// MARK: - Sendable
+extension Onboarding.Feature.Scenario: Sendable { }
+
 // MARK: - Private methods
 private extension Onboarding.Feature.Scenario {
 
 	@MainActor func makeInitialState() -> OnboardingList {
-		switch self {
-		case .subitems:
-			return OnboardingList(items: OnboardingItemsFactory.makeItems())
-		case .customization:
-			let initial = Self.subitems.makeInitialState()
-			return Onboarding.Step.finalState(from: initial, steps: Onboarding.makeSubitemsSteps(initial: initial))
-		case .mirrors:
-			let initial = Self.customization.makeInitialState()
-			return Onboarding.Step.finalState(from: initial, steps: Onboarding.makeCustomizationSteps())
-		}
+		OnboardingList(items: OnboardingItemsFactory.makeItems(for: self))
 	}
 
 	@MainActor func makeSteps(initial: OnboardingList) -> [Onboarding.Step<OnboardingList>] {

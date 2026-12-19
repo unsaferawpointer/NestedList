@@ -14,6 +14,57 @@ import Testing
 // MARK: - Reference scenarios
 extension OnboardingStepsTests {
 
+	@Test func featureSteps_keepAtMostFiveItemsThroughoutEveryScenario() {
+		// Arrange
+		let features = [feature(.subitems), feature(.customization), feature(.mirrors)]
+
+		// Act
+		let states = features.flatMap { [$0.initial.items] + changeStates(of: $0) }
+
+		// Assert
+		#expect(states.allSatisfy { $0.count <= 5 })
+		#expect(features.allSatisfy { $0.finalState.items.count == 5 })
+	}
+
+	@Test func featureSteps_keepExpandedSectionsPopulatedThroughoutEveryScenario() {
+		// Arrange
+		let features = [feature(.subitems), feature(.customization), feature(.mirrors)]
+
+		// Act
+		let states = features.flatMap { [$0.initial.items] + changeStates(of: $0) }
+
+		// Assert
+		for state in states {
+			for index in state.indices where state[index].state == .expanded {
+				let next = state.dropFirst(index + 1).first
+				#expect(next.map { $0.level > state[index].level } == true)
+			}
+		}
+	}
+
+	@Test func features_useDifferentListsForTheirDemonstrations() {
+		// Arrange
+		let subitems = feature(.subitems)
+		let customization = feature(.customization)
+		let mirrors = feature(.mirrors)
+
+		// Act
+		let subitemsRoots = subitems.initial.items.filter { $0.level == 0 }.map(\.id)
+		let customizationRoots = customization.initial.items.filter { $0.level == 0 }.map(\.id)
+		let mirrorsRoots = mirrors.initial.items.filter { $0.level == 0 }.map(\.id)
+
+		// Assert
+		#expect(subitemsRoots == [String.appUpdate])
+		#expect(customizationRoots == [String.projects, String.today])
+		#expect(mirrorsRoots == [String.appUpdate, String.today])
+		#expect(subitems.initial != customization.initial)
+		#expect(customization.initial != mirrors.initial)
+		#expect(subitems.initial != mirrors.initial)
+		#expect(subitems.initial.item(id: String.releaseChecklist) == nil)
+		#expect(customization.initial.item(id: String.releaseChecklist)?.title.strikethrough == false)
+		#expect(mirrors.initial.item(id: String.releaseChecklist)?.title.strikethrough == false)
+	}
+
 	@Test func featureSteps_preserveUniqueIdentifiersInEveryState() {
 		// Arrange
 		let features = [feature(.subitems), feature(.customization), feature(.mirrors)]
@@ -25,74 +76,68 @@ extension OnboardingStepsTests {
 		#expect(states.allSatisfy { Set($0.map(\.id)).count == $0.count })
 	}
 
-	@Test func steps_preserveContinuityAndProduceStableFinalStates() {
+	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors])
+	func steps_produceStableFinalStates(scenario: Onboarding.Feature.Scenario) {
 		// Arrange
-		let fixture = OnboardingList(items: OnboardingItemsFactory.makeItems())
+		let sut = feature(scenario)
 
 		// Act
-		let subitems = Onboarding.makeSubitemsSteps(initial: fixture)
-		let subitemsFinal = Onboarding.Step.finalState(from: fixture, steps: subitems)
-		let customization = Onboarding.makeCustomizationSteps()
-		let customizationFinal = Onboarding.Step.finalState(from: subitemsFinal, steps: customization)
-		let mirrors = Onboarding.makeMirrorsSteps(initial: customizationFinal)
-		let mirrorsFinal = Onboarding.Step.finalState(from: customizationFinal, steps: mirrors)
+		let final = Onboarding.Step.finalState(from: sut.initial, steps: sut.steps)
+		let repeated = Onboarding.Step.finalState(from: sut.initial, steps: sut.steps)
 
 		// Assert
-		#expect(subitemsFinal.items.count == fixture.items.count + 1)
-		#expect(customizationFinal.items.map(\.id) == subitemsFinal.items.map(\.id))
-		#expect(mirrorsFinal.items.count == customizationFinal.items.count + 1)
-		#expect(mirrorsFinal.items.map(\.id).filter { $0 != String.releaseChecklistMirror } == customizationFinal.items.map(\.id))
-		#expect(Onboarding.Step.finalState(from: fixture, steps: subitems) == subitemsFinal)
-		#expect(Onboarding.Step.finalState(from: customizationFinal, steps: mirrors) == mirrorsFinal)
-		for steps in [subitems, customization, mirrors] {
-			#expect(!steps.isEmpty)
-			#expect(steps.last?.duration == .seconds(2))
-			#expect(steps.last?.transform == nil)
-		}
-		for final in [subitemsFinal, customizationFinal, mirrorsFinal] {
-			#expect(final.items.allSatisfy { !$0.title.showsCaret })
-			#expect(Set(final.items.map(\.id)).count == final.items.count)
-		}
-		#expect(subitemsFinal.items.allSatisfy { !$0.isSelected })
-		#expect(customizationFinal.items.allSatisfy { !$0.isSelected })
+		#expect(final == repeated)
+		#expect(final == sut.finalState)
+		#expect(!sut.steps.isEmpty)
+		#expect(sut.steps.last?.duration == .seconds(2))
+		#expect(sut.steps.last?.transform == nil)
+		#expect(final.items.allSatisfy { !$0.title.showsCaret })
+		#expect(Set(final.items.map(\.id)).count == final.items.count)
+		#expect(sut.initial.items.allSatisfy { !$0.isSelected && !$0.title.showsCaret })
 	}
 
-	@Test func fixture_preservesNamedIdentifiersAcrossCreations() {
+	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors])
+	func fixture_preservesNamedIdentifiersAcrossCreations(scenario: Onboarding.Feature.Scenario) {
 		// Arrange
-		let first = OnboardingItemsFactory.makeItems()
-		let identifiers = [String.projects, String.appUpdate, String.today]
+		let first = OnboardingItemsFactory.makeItems(for: scenario)
 
 		// Act
-		let second = OnboardingItemsFactory.makeItems()
+		let second = OnboardingItemsFactory.makeItems(for: scenario)
 
 		// Assert
-		for id in identifiers {
-			#expect(first.filter { $0.id == id }.count == 1)
-			#expect(second.filter { $0.id == id }.count == 1)
-			#expect(first.first { $0.id == id } == second.first { $0.id == id })
-		}
+		#expect(first == second)
+		#expect(Set(first.map(\.id)).count == first.count)
 	}
 
-	@Test func steps_useIdentifiersWhenTitlesAreRenamedOrDuplicated() {
+	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors])
+	func steps_useIdentifiersWhenTitlesAreRenamedOrDuplicated(scenario: Onboarding.Feature.Scenario) {
 		// Arrange
-		var fixture = OnboardingList(items: OnboardingItemsFactory.makeItems())
-		fixture.setTitle("Renamed item", for: fixture.items.map(\.id))
+		var initial = feature(scenario).initial
+		initial.setTitle("Renamed item", for: initial.items.map(\.id))
 
 		// Act
-		let subitems = Onboarding.makeSubitemsSteps(initial: fixture)
-		let subitemsFinal = Onboarding.Step.finalState(from: fixture, steps: subitems)
-		let customized = Onboarding.Step.finalState(from: subitemsFinal, steps: Onboarding.makeCustomizationSteps())
-		let final = Onboarding.Step.finalState(from: customized, steps: Onboarding.makeMirrorsSteps(initial: customized))
+		let steps = makeSteps(for: scenario, initial: initial)
+		let final = Onboarding.Step.finalState(from: initial, steps: steps)
 
 		// Assert
-		#expect(final.items.first { $0.id == String.projects }?.icon == .init(name: .squareStack, token: .primary))
-		#expect(final.items.first { $0.id == String.today }?.icon == .init(name: .calendar, token: .red))
-		#expect(final.items.first { $0.id == String.releaseChecklist }?.title.value == "Prepare release checklist for launch")
-		for original in fixture.items {
-			#expect(final.items.first { $0.id == original.id }?.title == original.title)
+		for original in initial.items {
+			if scenario == .mirrors && original.id == String.releaseChecklist {
+				continue
+			}
+			#expect(final.item(id: original.id)?.title.value == "Renamed item")
+		}
+		switch scenario {
+		case .subitems:
+			#expect(final.item(id: String.releaseChecklist)?.title.value == OnboardingItemsLocalization().releaseChecklistTitle)
+		case .customization:
+			#expect(final.item(id: String.projects)?.icon.name == .squareStack)
+			#expect(final.item(id: String.today)?.icon == .init(name: .calendar, token: .red))
+			#expect(final.item(id: String.releaseChecklist)?.title.strikethrough == true)
+		case .mirrors:
+			#expect(final.item(id: String.releaseChecklist)?.title.value == OnboardingItemsLocalization().releaseChecklistForLaunchTitle)
+			#expect(final.item(id: String.releaseChecklist)?.title == final.item(id: String.releaseChecklistMirror)?.title)
 		}
 	}
-
 }
 
 // MARK: - Subitems scenario
@@ -102,7 +147,7 @@ extension OnboardingStepsTests {
 		// Arrange
 		let sut = feature(.subitems)
 		let parent = try #require(sut.initial.items.first { $0.id == String.appUpdate })
-		let text = "Prepare release checklist"
+		let text = OnboardingItemsLocalization().releaseChecklistTitle
 
 		// Act
 		let states = changeStates(of: sut)
@@ -148,7 +193,7 @@ extension OnboardingStepsTests {
 		#expect(restored == sut.finalState.items)
 		#expect(restored.first { $0.id == parentID }?.state == .expanded)
 		#expect(restored.filter { hiddenIDs.contains($0.id) }.map(\.id) == [String.releaseChecklist] + descendants.map(\.id))
-		#expect(restored.first { $0.id == String.releaseChecklist }?.title.value == "Prepare release checklist")
+		#expect(restored.first { $0.id == String.releaseChecklist }?.title.value == OnboardingItemsLocalization().releaseChecklistTitle)
 		#expect(states.allSatisfy { $0.allSatisfy { $0.id != String.releaseChecklistMirror } })
 	}
 }
@@ -211,7 +256,7 @@ extension OnboardingStepsTests {
 
 		// Assert
 		#expect(appearanceIndex < completionIndex)
-		#expect(completed.title.value == "Prepare release checklist")
+		#expect(completed.title.value == OnboardingItemsLocalization().releaseChecklistTitle)
 		#expect(completed.title.strikethrough)
 		#expect(completed.title.colorToken == .disabledText)
 		#expect(completed.icon.appearence == .monochrome(token: .tertiary))
@@ -263,7 +308,7 @@ extension OnboardingStepsTests {
 		let sut = feature(.mirrors)
 		let sourceID = String.releaseChecklist
 		let mirrorID = String.releaseChecklistMirror
-		let text = "Prepare release checklist for launch"
+		let text = OnboardingItemsLocalization().releaseChecklistForLaunchTitle
 
 		// Act
 		let states = changeStates(of: sut)
@@ -308,6 +353,17 @@ private extension OnboardingStepsTests {
 
 	func feature(_ scenario: Onboarding.Feature.Scenario) -> Onboarding.Feature {
 		Onboarding.Feature(title: "Title", subtitle: "Subtitle", scenario: scenario)
+	}
+
+	func makeSteps(for scenario: Onboarding.Feature.Scenario, initial: OnboardingList) -> [Onboarding.Step<OnboardingList>] {
+		switch scenario {
+		case .subitems:
+			Onboarding.makeSubitemsSteps(initial: initial)
+		case .customization:
+			Onboarding.makeCustomizationSteps()
+		case .mirrors:
+			Onboarding.makeMirrorsSteps(initial: initial)
+		}
 	}
 
 	func changeStates(of feature: Onboarding.Feature) -> [[OnboardingItem]] {

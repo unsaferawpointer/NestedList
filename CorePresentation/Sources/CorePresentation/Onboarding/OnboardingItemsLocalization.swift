@@ -9,6 +9,18 @@ import Foundation
 
 struct OnboardingItemsLocalization {
 
+	let releaseChecklistTitle = String(
+		localized: "onboarding-item-release-checklist-title",
+		table: "OnboardingLocalizable",
+		bundle: .module
+	)
+
+	let releaseChecklistForLaunchTitle = String(
+		localized: "onboarding-item-release-checklist-for-launch-title",
+		table: "OnboardingLocalizable",
+		bundle: .module
+	)
+
 	let projectsTitle = String(
 		localized: "onboarding-item-projects-title",
 		table: "OnboardingLocalizable",

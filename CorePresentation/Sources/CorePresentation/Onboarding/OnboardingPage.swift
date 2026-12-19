@@ -23,10 +23,10 @@ private extension OnboardingPage {
 
 	var illustration: some View {
 		OnboardingSceneView(initial: feature.initial, steps: feature.steps, isActive: isActive)
+			.environment(\.itemScale, 2)
 			.id(feature.id)
 			.padding(.horizontal, 24)
 			.padding(.top, 24)
-			.frame(maxWidth: 420, maxHeight: .infinity)
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
 			#if os(macOS)
 			.background(Color(nsColor: .textBackgroundColor))

@@ -11,6 +11,7 @@ import SwiftUI
 
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.scenePhase) private var scenePhase
+	@Environment(\.itemScale) private var itemScale
 	@State private var player: OnboardingPlayer<OnboardingList>
 
 	let initial: OnboardingList
@@ -42,7 +43,7 @@ extension OnboardingSceneView: View {
 					.listRowBackground(Color.clear)
 					.listRowSeparator(.hidden)
 					.listRowInsets(
-						.init(top: 0, leading: 8, bottom: 0, trailing: 8)
+						.init(top: 0, leading: 8 * itemScale, bottom: 0, trailing: 8 * itemScale)
 					)
 					.transition(.opacity.combined(with: .move(edge: .top)))
 			}
