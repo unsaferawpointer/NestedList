@@ -148,6 +148,50 @@ extension OnboardingListTests {
 	}
 }
 
+// MARK: - Focus navigation
+extension OnboardingListTests {
+
+	@Test func focus_buildsAncestorPathAndRestoresTheDocumentWithoutChangingContent() {
+		// Arrange
+		let unrelated = item("unrelated", state: .expanded)
+		let unrelatedChild = item("unrelated-child", level: 1)
+		let parent = item("parent", state: .expanded)
+		let child = item("child", level: 1, state: .expanded)
+		let grandchild = item("grandchild", level: 2)
+		let initial = [unrelated, unrelatedChild, parent, child, grandchild]
+		var sut = OnboardingList(items: initial)
+
+		// Act
+		sut.select(ids: [child.id])
+		sut.focus(on: child.id)
+		let focused = sut
+		sut.focus(on: nil)
+
+		// Assert
+		#expect(focused.focusPath.map(\.id) == [parent.id, child.id])
+		#expect(focused.visibleItems.map(\.id) == [grandchild.id])
+		#expect(focused.visibleItems.first?.level == 0)
+		#expect(focused.items == initial)
+		#expect(sut.focusedID == nil)
+		#expect(sut.focusPath.isEmpty)
+		#expect(sut.visibleItems == initial)
+	}
+
+	@Test func focus_keepsThePathWhenTheItemHasNoDescendants() {
+		// Arrange
+		let parent = item("parent", state: .expanded)
+		let child = item("child", level: 1)
+		var sut = OnboardingList(items: [parent, child])
+
+		// Act
+		sut.focus(on: child.id)
+
+		// Assert
+		#expect(sut.visibleItems.isEmpty)
+		#expect(sut.focusPath.map(\.id) == [parent.id, child.id])
+	}
+}
+
 // MARK: - Mirrors and value semantics
 extension OnboardingListTests {
 

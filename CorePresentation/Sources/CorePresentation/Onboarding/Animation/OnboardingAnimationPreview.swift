@@ -54,6 +54,14 @@ extension OnboardingAnimationPreview: View {
 	)
 }
 
+#Preview("Focus and path navigation") {
+	OnboardingAnimationPreview(scenario: .focus)
+}
+
+#Preview("Focus: reduced motion") {
+	OnboardingAnimationPreview(scenario: .focus, isActive: false, showsFinalState: true)
+}
+
 #Preview("Reduced motion") {
 	// The accessibility environment value is read-only. Preview its static result.
 	OnboardingAnimationPreview(

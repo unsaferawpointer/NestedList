@@ -306,6 +306,57 @@
           }
         }
       }
+    },
+    "onboarding-focus-title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus on one item"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сосредоточьтесь на одном пункте"
+          }
+        }
+      }
+    },
+    "onboarding-focus-subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open an item on its own and use the path below to return to its parents."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывайте пункт отдельно от остального списка и возвращайтесь к родительским пунктам через путь внизу."
+          }
+        }
+      }
+    },
+    "onboarding-document-title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Document"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Документ"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

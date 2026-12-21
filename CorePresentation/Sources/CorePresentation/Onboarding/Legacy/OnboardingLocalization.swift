@@ -52,4 +52,10 @@ extension OnboardingLocalization {
 	static let mirrorsTitle = String(localized: "onboarding-mirrors-title", table: "OnboardingLocalizable", bundle: .module)
 
 	static let mirrorsSubtitle = String(localized: "onboarding-mirrors-subtitle", table: "OnboardingLocalizable", bundle: .module)
+
+	static let focusTitle = String(localized: "onboarding-focus-title", table: "OnboardingLocalizable", bundle: .module)
+
+	static let focusSubtitle = String(localized: "onboarding-focus-subtitle", table: "OnboardingLocalizable", bundle: .module)
+
+	static let documentTitle = String(localized: "onboarding-document-title", table: "OnboardingLocalizable", bundle: .module)
 }

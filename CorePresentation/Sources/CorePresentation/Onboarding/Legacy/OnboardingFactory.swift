@@ -22,6 +22,12 @@ public extension OnboardingFactory {
 				title: OnboardingLocalization.mirrorsTitle,
 				subtitle: OnboardingLocalization.mirrorsSubtitle,
 				scenario: .mirrors
+			),
+			Onboarding.Feature(
+				id: "focus_navigation_intro",
+				title: OnboardingLocalization.focusTitle,
+				subtitle: OnboardingLocalization.focusSubtitle,
+				scenario: .focus
 			)
 		]
 	}

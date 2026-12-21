@@ -62,6 +62,27 @@ extension Onboarding {
 			Step(duration: .milliseconds(800))
 		] + usingMirrors(identifiers: [String.releaseChecklist, String.releaseChecklistMirror], text: text)
 	}
+
+	@AnimationBuilder<T>
+	static func makeFocusSteps() -> [Step<T>] {
+		Step<T>(duration: .milliseconds(800))
+		Step<T>(duration: .milliseconds(150)) { list in
+			list.select(ids: [String.appUpdate])
+		}
+		Step<T>(duration: .milliseconds(600))
+		Step<T>(duration: .milliseconds(300)) { list in
+			list.focus(on: String.appUpdate)
+		}
+		Step<T>(duration: .seconds(2))
+		Step<T>(duration: .milliseconds(150)) { list in
+			list.select(ids: [String.projects])
+		}
+		Step<T>(duration: .milliseconds(600))
+		Step<T>(duration: .milliseconds(300)) { list in
+			list.focus(on: String.projects)
+		}
+		Step<T>(duration: .seconds(2))
+	}
 }
 
 // MARK: - Private methods

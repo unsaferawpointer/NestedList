@@ -99,3 +99,11 @@ extension OnboardingPagePreview: View {
 		scenario: .mirrors
 	)
 }
+
+#Preview("Focus page") {
+	OnboardingPagePreview(
+		title: OnboardingLocalization.focusTitle,
+		subtitle: OnboardingLocalization.focusSubtitle,
+		scenario: .focus
+	)
+}

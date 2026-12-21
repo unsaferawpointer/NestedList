@@ -6,21 +6,22 @@ import Testing
 // MARK: - Animated feature preparation
 extension OnboardingFactoryTests {
 
-	@Test func build_createsThreeFeaturesWithTheirSpecificSteps() throws {
+	@Test func build_createsFourFeaturesWithTheirSpecificSteps() throws {
 		// Arrange
-		let expectedIDs = ["structured_lists_intro", "customize_items_intro", "mirrors_intro"]
+		let expectedIDs = ["structured_lists_intro", "customize_items_intro", "mirrors_intro", "focus_navigation_intro"]
+		let expectedTitles = [OnboardingLocalization.subitemsTitle, OnboardingLocalization.customizationTitle, OnboardingLocalization.mirrorsTitle, OnboardingLocalization.focusTitle]
 
 		// Act
 		let result = OnboardingFactory.build()
 
 		// Assert
 		#expect(result.map(\.id) == expectedIDs)
-		#expect(result.map(\.title) == [OnboardingLocalization.subitemsTitle, OnboardingLocalization.customizationTitle, OnboardingLocalization.mirrorsTitle])
+		#expect(result.map(\.title) == expectedTitles)
 		#expect(result.allSatisfy { !$0.subtitle.isEmpty && !$0.steps.isEmpty })
-		#expect(Set(result.map(\.id)).count == 3)
+		#expect(Set(result.map(\.id)).count == expectedIDs.count)
 		let subitems = try #require(result.first)
 		let customization = try #require(result.dropFirst().first)
-		let mirrors = try #require(result.last)
+		let mirrors = try #require(result.dropFirst(2).first)
 		#expect(subitems.initial.items.count == 4)
 		#expect(subitems.finalState.items.count == 5)
 		#expect(customization.initial.items.count == 5)
@@ -32,6 +33,10 @@ extension OnboardingFactoryTests {
 		#expect(mirrors.finalState.items.count == 5)
 		#expect(!mirrors.initial.items.contains { $0.id == String.releaseChecklistMirror })
 		#expect(mirrors.finalState.items.first { $0.id == String.releaseChecklistMirror }?.title.value == OnboardingItemsLocalization().releaseChecklistForLaunchTitle)
+		let focus = try #require(result.last)
+		#expect(focus.initial.focusPath.isEmpty)
+		#expect(focus.finalState.focusPath.map(\.id) == [String.projects])
+		#expect(focus.finalState.visibleItems.map(\.id) == [String.appUpdate, String.releaseNotes, String.testVersion])
 	}
 
 	@Test func feature_keepsInitialStateAndStepsOnCopy() {

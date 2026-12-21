@@ -33,6 +33,25 @@ extension OnboardingItemsFactory {
 				section(localization.todayTitle, id: String.today, icon: .init(name: .calendar, token: .red)),
 				task(localization.respondToFeedbackTitle, id: String.respondToFeedback)
 			]
+		case .focus:
+			[
+				section(localization.projectsTitle, id: String.projects, icon: .init(name: .squareStack, token: .primary)),
+				OnboardingItemBuilder(title: .init(value: localization.appUpdateTitle, style: .headline))
+					.level(1)
+					.state(.expanded)
+					.build(id: String.appUpdate),
+				OnboardingItemBuilder(title: localization.releaseNotesTitle)
+					.icon(.init(name: .asteriskPoint, token: .primary))
+					.level(2)
+					.build(id: String.releaseNotes),
+				OnboardingItemBuilder(title: localization.testVersionTitle)
+					.icon(.init(name: .asteriskPoint, token: .primary))
+					.level(2)
+					.build(id: String.testVersion),
+				OnboardingItemBuilder(title: localization.todayTitle)
+					.icon(.init(name: .calendar, token: .red))
+					.build(id: String.today)
+			]
 		}
 	}
 }

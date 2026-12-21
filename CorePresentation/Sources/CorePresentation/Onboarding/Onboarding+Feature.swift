@@ -55,6 +55,7 @@ public extension Onboarding.Feature {
 		case subitems
 		case customization
 		case mirrors
+		case focus
 	}
 }
 
@@ -76,6 +77,8 @@ private extension Onboarding.Feature.Scenario {
 			Onboarding.makeCustomizationSteps()
 		case .mirrors:
 			Onboarding.makeMirrorsSteps(initial: initial)
+		case .focus:
+			Onboarding.makeFocusSteps()
 		}
 	}
 }

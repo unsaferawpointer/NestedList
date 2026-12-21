@@ -37,20 +37,32 @@ import SwiftUI
 extension OnboardingSceneView: View {
 
 	var body: some View {
-		List {
-			ForEach(reduceMotion ? Onboarding.Step.finalState(from: initial, steps: steps).items : player.state.items) { item in
-				OnboardingItemView(model: item)
-					.listRowBackground(Color.clear)
-					.listRowSeparator(.hidden)
-					.listRowInsets(
-						.init(top: 0, leading: 8 * itemScale, bottom: 0, trailing: 8 * itemScale)
-					)
-					.transition(.opacity.combined(with: .move(edge: .top)))
+		let state = reduceMotion ? Onboarding.Step.finalState(from: initial, steps: steps) : player.state
+		VStack(spacing: 0) {
+			List {
+				ForEach(state.visibleItems) { item in
+					OnboardingItemView(model: item)
+						.listRowBackground(Color.clear)
+						.listRowSeparator(.hidden)
+						.listRowInsets(
+							.init(top: 0, leading: 8 * itemScale, bottom: 0, trailing: 8 * itemScale)
+						)
+						.transition(.opacity.combined(with: .move(edge: .top)))
+				}
+			}
+			.listStyle(.plain)
+			.scrollContentBackground(.hidden)
+			.environment(\.defaultMinListRowHeight, 0)
+
+			if !state.focusPath.isEmpty {
+				Divider()
+				OnboardingPathView(items: state.focusPath)
+					.frame(maxWidth: .infinity)
+					.frame(minHeight: 20 * itemScale)
+					.padding(.vertical, 6 * itemScale)
+					.transition(.opacity)
 			}
 		}
-		.listStyle(.plain)
-		.scrollContentBackground(.hidden)
-		.environment(\.defaultMinListRowHeight, 0)
 		.allowsHitTesting(false)
 		.accessibilityHidden(true)
 		.transaction { transaction in

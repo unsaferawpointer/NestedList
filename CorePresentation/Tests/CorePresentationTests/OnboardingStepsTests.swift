@@ -16,7 +16,7 @@ extension OnboardingStepsTests {
 
 	@Test func featureSteps_keepAtMostFiveItemsThroughoutEveryScenario() {
 		// Arrange
-		let features = [feature(.subitems), feature(.customization), feature(.mirrors)]
+		let features = [feature(.subitems), feature(.customization), feature(.mirrors), feature(.focus)]
 
 		// Act
 		let states = features.flatMap { [$0.initial.items] + changeStates(of: $0) }
@@ -28,7 +28,7 @@ extension OnboardingStepsTests {
 
 	@Test func featureSteps_keepExpandedSectionsPopulatedThroughoutEveryScenario() {
 		// Arrange
-		let features = [feature(.subitems), feature(.customization), feature(.mirrors)]
+		let features = [feature(.subitems), feature(.customization), feature(.mirrors), feature(.focus)]
 
 		// Act
 		let states = features.flatMap { [$0.initial.items] + changeStates(of: $0) }
@@ -67,7 +67,7 @@ extension OnboardingStepsTests {
 
 	@Test func featureSteps_preserveUniqueIdentifiersInEveryState() {
 		// Arrange
-		let features = [feature(.subitems), feature(.customization), feature(.mirrors)]
+		let features = [feature(.subitems), feature(.customization), feature(.mirrors), feature(.focus)]
 
 		// Act
 		let states = features.flatMap { [$0.initial.items] + changeStates(of: $0) }
@@ -76,7 +76,7 @@ extension OnboardingStepsTests {
 		#expect(states.allSatisfy { Set($0.map(\.id)).count == $0.count })
 	}
 
-	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors])
+	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors, .focus])
 	func steps_produceStableFinalStates(scenario: Onboarding.Feature.Scenario) {
 		// Arrange
 		let sut = feature(scenario)
@@ -96,7 +96,7 @@ extension OnboardingStepsTests {
 		#expect(sut.initial.items.allSatisfy { !$0.isSelected && !$0.title.showsCaret })
 	}
 
-	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors])
+	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors, .focus])
 	func fixture_preservesNamedIdentifiersAcrossCreations(scenario: Onboarding.Feature.Scenario) {
 		// Arrange
 		let first = OnboardingItemsFactory.makeItems(for: scenario)
@@ -109,7 +109,7 @@ extension OnboardingStepsTests {
 		#expect(Set(first.map(\.id)).count == first.count)
 	}
 
-	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors])
+	@Test(arguments: [Onboarding.Feature.Scenario.subitems, .customization, .mirrors, .focus])
 	func steps_useIdentifiersWhenTitlesAreRenamedOrDuplicated(scenario: Onboarding.Feature.Scenario) {
 		// Arrange
 		var initial = feature(scenario).initial
@@ -136,6 +136,8 @@ extension OnboardingStepsTests {
 		case .mirrors:
 			#expect(final.item(id: String.releaseChecklist)?.title.value == OnboardingItemsLocalization().releaseChecklistForLaunchTitle)
 			#expect(final.item(id: String.releaseChecklist)?.title == final.item(id: String.releaseChecklistMirror)?.title)
+		case .focus:
+			#expect(final.focusPath.map(\.title.value) == ["Renamed item"])
 		}
 	}
 }
@@ -348,6 +350,46 @@ extension OnboardingStepsTests {
 	}
 }
 
+// MARK: - Focus scenario
+extension OnboardingStepsTests {
+
+	@Test func focus_showsOnlyDescendantsAndReturnsThroughTheAncestorPath() throws {
+		// Arrange
+		let sut = feature(.focus)
+
+		// Act
+		var state = sut.initial
+		let states = sut.steps.compactMap { step -> OnboardingList? in
+			guard let transform = step.transform else { return nil }
+			transform(&state)
+			return state
+		}
+		let selected = try #require(states.first)
+		let focused = try #require(states.first { $0.focusedID == String.appUpdate })
+		let pathSelectionIndex = try #require(states.firstIndex { state in
+			state.focusPath.contains { $0.id == String.projects && $0.isSelected }
+		})
+		let pathSelection = states[pathSelectionIndex]
+		let returned = try #require(states.last)
+
+		// Assert
+		#expect(selected.items.filter(\.isSelected).map(\.id) == [String.appUpdate])
+		#expect(focused.focusPath.map(\.id) == [String.projects, String.appUpdate])
+		#expect(focused.visibleItems.map(\.id) == [String.releaseNotes, String.testVersion])
+		#expect(focused.visibleItems.allSatisfy { $0.level == 0 && !$0.isSelected })
+		#expect(pathSelection.focusedID == String.appUpdate)
+		#expect(pathSelection.focusPath.filter(\.isSelected).map(\.id) == [String.projects])
+		#expect(pathSelection.visibleItems.allSatisfy { !$0.isSelected })
+		#expect(states.dropFirst(pathSelectionIndex + 1).first?.focusedID == String.projects)
+		#expect(returned.focusPath.map(\.id) == [String.projects])
+		#expect(returned.focusPath.allSatisfy { !$0.isSelected })
+		#expect(returned.visibleItems.map(\.id) == [String.appUpdate, String.releaseNotes, String.testVersion])
+		#expect(returned.visibleItems.map(\.level) == [0, 1, 1])
+		#expect(returned.items == sut.initial.items)
+		#expect(sut.finalState == returned)
+	}
+}
+
 // MARK: - Nested data structs
 private extension OnboardingStepsTests {
 
@@ -363,6 +405,8 @@ private extension OnboardingStepsTests {
 			Onboarding.makeCustomizationSteps()
 		case .mirrors:
 			Onboarding.makeMirrorsSteps(initial: initial)
+		case .focus:
+			Onboarding.makeFocusSteps()
 		}
 	}
 

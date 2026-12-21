@@ -11,10 +11,49 @@ import DesignSystem
 struct OnboardingList {
 
 	private(set) var items: [OnboardingItem]
+	private(set) var focusedID: String?
 
 	init(items: [OnboardingItem] = []) {
 		precondition(Set(items.map(\.id)).count == items.count, "Duplicate onboarding item IDs")
 		self.items = items
+	}
+}
+
+// MARK: - Focus navigation
+extension OnboardingList {
+
+	var visibleItems: [OnboardingItem] {
+		guard let focusedID else {
+			return items
+		}
+		let rootLevel = items[index(of: focusedID)].level + 1
+		return descendants(of: focusedID).map { item in
+			var row = item
+			row.level -= rootLevel
+			return row
+		}
+	}
+
+	var focusPath: [OnboardingItem] {
+		guard let focusedID else {
+			return []
+		}
+		let focusedIndex = index(of: focusedID)
+		var path = [items[focusedIndex]]
+		var level = items[focusedIndex].level
+		for item in items[..<focusedIndex].reversed() where item.level < level {
+			path.append(item)
+			level = item.level
+		}
+		return path.reversed()
+	}
+
+	mutating func focus(on id: String?) {
+		if let id {
+			_ = index(of: id)
+		}
+		focusedID = id
+		select(ids: [])
 	}
 }
 
