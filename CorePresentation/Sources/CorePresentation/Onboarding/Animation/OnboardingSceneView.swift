@@ -53,6 +53,7 @@ extension OnboardingSceneView: View {
 			.listStyle(.plain)
 			.scrollContentBackground(.hidden)
 			.environment(\.defaultMinListRowHeight, 0)
+			.padding(.top, 24)
 
 			if !state.focusPath.isEmpty {
 				Divider()

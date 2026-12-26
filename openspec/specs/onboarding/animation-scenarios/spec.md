@@ -292,7 +292,7 @@ Scene playback SHALL use fake in-memory data and SHALL NOT modify documents, per
 - **AND THEN** navigation, completion callbacks, and persisted version behavior remain compatible
 
 ### Requirement: Natural illustration layout
-The illustration SHALL use a natural top-aligned list layout with the authored row typography, icons, and spacing. Selection and typing SHALL NOT trigger zoom or automatic scrolling. No centering spacer rows SHALL be inserted around authored items.
+The illustration SHALL use a natural top-aligned list layout with a 24-point top inset and the authored row typography, icons, and spacing. When the path control is visible, it SHALL appear at the bottom of the illustration below the list. Selection and typing SHALL NOT trigger zoom or automatic scrolling. No centering spacer rows SHALL be inserted around authored items.
 
 #### Scenario: Edit or select an item
 - **WHEN** a scenario selects or types into a row

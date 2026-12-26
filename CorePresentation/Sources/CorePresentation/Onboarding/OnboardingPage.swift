@@ -2,6 +2,11 @@ import SwiftUI
 
 @MainActor struct OnboardingPage {
 
+	#if os(iOS)
+	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
+	#endif
+
 	let feature: Onboarding.Feature
 	var isActive = true
 }
@@ -23,14 +28,21 @@ private extension OnboardingPage {
 
 	var illustration: some View {
 		OnboardingSceneView(initial: feature.initial, steps: feature.steps, isActive: isActive)
-			.environment(\.itemScale, 2)
+			.environment(\.itemScale, illustrationScale)
 			.id(feature.id)
 			.padding(.horizontal, 24)
-			.padding(.top, 24)
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
 			#if os(macOS)
 			.background(Color(nsColor: .textBackgroundColor))
 			#endif
+	}
+
+	var illustrationScale: CGFloat {
+		#if os(iOS)
+		horizontalSizeClass == .regular && verticalSizeClass == .regular ? 1.5 : 1.2
+		#else
+		2
+		#endif
 	}
 
 	var textContent: some View {

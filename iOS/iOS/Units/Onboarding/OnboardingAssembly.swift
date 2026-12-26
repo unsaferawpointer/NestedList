@@ -14,9 +14,10 @@ import CorePresentation
 
 	static func build(
 		settingsProvider: any StateProviderProtocol<Settings>,
-		for version: Version
+		for version: Version,
+		in scene: UIWindowScene
 	) -> UIViewController? {
-		return buildViewController(settingsProvider: settingsProvider, version: version)
+		return buildViewController(settingsProvider: settingsProvider, version: version, scene: scene)
 	}
 }
 
@@ -25,15 +26,43 @@ private extension OnboardingAssembly {
 
 	static func buildViewController(
 		settingsProvider: any StateProviderProtocol<Settings>,
-		version: Version
+		version: Version,
+		scene: UIWindowScene
 	) -> UIViewController? {
 		let features = OnboardingFactory.build()
 		guard !features.isEmpty else {
 			return nil
 		}
-		let view = OnboardingView(features: features) {
+		let view = OnboardingContent(scene: scene, features: features) {
 			settingsProvider.state.lastOnboardingVersion = .init(rawValue: version.rawValue)
 		}
 		return UIHostingController(rootView: view)
+	}
+}
+
+@MainActor private struct OnboardingContent {
+
+	@State private var isSceneActive = false
+
+	let scene: UIWindowScene
+	let features: [Onboarding.Feature]
+	let onComplete: @MainActor @Sendable () -> Void
+}
+
+// MARK: - View
+extension OnboardingContent: View {
+
+	var body: some View {
+		OnboardingView(features: features, onComplete: onComplete)
+			.environment(\.scenePhase, isSceneActive ? .active : .inactive)
+			.onAppear {
+				isSceneActive = scene.activationState == .foregroundActive
+			}
+			.onReceive(NotificationCenter.default.publisher(for: UIScene.didActivateNotification, object: scene)) { _ in
+				isSceneActive = true
+			}
+			.onReceive(NotificationCenter.default.publisher(for: UIScene.willDeactivateNotification, object: scene)) { _ in
+				isSceneActive = false
+			}
 	}
 }

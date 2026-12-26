@@ -32,10 +32,14 @@ extension SceneRouter {
 	}
 
 	@MainActor func showOnboarding(for version: Version, settingsProvider: any StateProviderProtocol<Settings>) {
-		guard let viewController = OnboardingAssembly.build(
-			settingsProvider: settingsProvider,
-			for: version
-		) else {
+		guard
+			let scene = window?.windowScene,
+			let viewController = OnboardingAssembly.build(
+				settingsProvider: settingsProvider,
+				for: version,
+				in: scene
+			)
+		else {
 			return
 		}
 		window?.rootViewController?.present(viewController, animated: true)
