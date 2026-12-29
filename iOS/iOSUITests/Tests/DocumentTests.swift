@@ -21,10 +21,13 @@ extension DocumentTests {
 	@MainActor
 	func test_createNew() throws {
 
+		// Arrange
 		let window = launch()
 
 		let page = DocumentPage(window: window)
 		page.createDocument()
+
+		// Act
 		page.tapAddButton()
 
 		let details = DetailsPage(window: window)
@@ -48,6 +51,7 @@ private extension DocumentTests {
 	func launch() -> XCUIElement {
 
 		let app = XCUIApplication()
+		app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
 		app.launch()
 
 		return app.windows.firstMatch

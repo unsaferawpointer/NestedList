@@ -23,6 +23,7 @@ final class ItemConfigurationView: UIView {
 		let label = UILabel()
 		label.numberOfLines = 0
 		label.adjustsFontForContentSizeCategory = true
+		label.accessibilityIdentifier = "item-title"
 		return label
 	}()
 
@@ -30,6 +31,7 @@ final class ItemConfigurationView: UIView {
 		let label = UILabel()
 		label.numberOfLines = 1
 		label.adjustsFontForContentSizeCategory = true
+		label.accessibilityIdentifier = "item-note"
 		return label
 	}()
 

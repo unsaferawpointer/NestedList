@@ -27,7 +27,7 @@ extension DetailsPage {
 
 	func enterTitle(_ title: String) {
 		let textfield = window.textFields["textfield-title"].firstMatch
-		if textfield.waitForExistence(timeout: 1) {
+		if textfield.exists || textfield.waitForExistence(timeout: 1) {
 			textfield.tap()
 			textfield.typeText(title)
 		} else {
@@ -37,7 +37,7 @@ extension DetailsPage {
 
 	func enterDescription(_ description: String) {
 		let textfield = window.textFields["textfield-description"].firstMatch
-		if textfield.waitForExistence(timeout: 1) {
+		if textfield.exists || textfield.waitForExistence(timeout: 1) {
 			textfield.tap()
 			textfield.typeText(description)
 		} else {
@@ -47,7 +47,7 @@ extension DetailsPage {
 
 	func tapSaveButton() {
 		let button = window.buttons.matching(identifier: "button-save").firstMatch
-		if button.waitForExistence(timeout: 1) {
+		if button.exists || button.waitForExistence(timeout: 1) {
 			button.tap()
 		} else {
 			XCTFail(#function)

@@ -21,8 +21,9 @@ final class macOSUITests: XCTestCase {
 	}
 
 	override func tearDownWithError() throws {
-		app.closeAll()
-		app.app.terminate()
+		continueAfterFailure = true
+		app?.closeAll()
+		app?.app.terminate()
 		app = nil
 	}
 }
@@ -35,8 +36,9 @@ extension macOSUITests {
 		let app = prepareApp()
 
 		// Act
-		for _ in 0..<3 {
+		for count in 1...3 {
 			app.press("n", modifierFlags: .command)
+			XCTAssertTrue(app.waitForWindowsCount(atLeast: count), "Document \(count) did not open")
 		}
 
 		// Assert
@@ -83,7 +85,8 @@ extension macOSUITests {
 		app.press("o", modifierFlags: .command)
 
 		// Assert
-		XCTAssertTrue(app.windows()["open-panel"].exists)
+		let panel = app.windows()["open-panel"]
+		XCTAssertTrue(panel.exists || panel.waitForExistence(timeout: 5))
 	}
 
 	func test_save_whenDocumentIsNew() {
@@ -98,7 +101,7 @@ extension macOSUITests {
 		app.press("s", modifierFlags: .command)
 
 		XCTAssertTrue(doc.savePanelExists())
-		doc.clickSavePanelCancleButton()
+		doc.clickSavePanelCancelButton()
 	}
 
 	func test_saveAs() {
@@ -110,10 +113,10 @@ extension macOSUITests {
 		let doc = DocumentPage(window: window)
 
 		// Act
-		app.press("s", modifierFlags: [.option, .command, .shift])
+		app.saveAsDoc()
 
 		XCTAssertTrue(doc.savePanelExists())
-		doc.clickSavePanelCancleButton()
+		doc.clickSavePanelCancelButton()
 	}
 
 	func test_close() {
@@ -121,9 +124,11 @@ extension macOSUITests {
 		let app = prepareApp()
 		app.newDoc()
 
+		// Act
 		app.press("w", modifierFlags: .command)
 
-		XCTAssertFalse(app.firstWindow().exists)
+		// Assert
+		XCTAssertTrue(app.waitUntilNoWindows())
 	}
 }
 
@@ -161,10 +166,12 @@ extension macOSUITests {
 		let window = app.firstWindow()
 		let doc = DocumentPage(window: window)
 
-		// Act
-		for _ in 0..<3 {
-			app.press("t", modifierFlags: .command)
+		for count in 1...3 {
+			app.newItem()
+			XCTAssertTrue(doc.waitForRowsCount(count))
 		}
+
+		// Act
 		doc.rightClick(0)
 
 		// Assert
@@ -185,13 +192,16 @@ extension macOSUITests {
 
 		let window = app.firstWindow()
 		let doc = DocumentPage(window: window)
-		app.press("t", modifierFlags: .command)
+		app.newItem()
+		XCTAssertTrue(doc.waitForRowsCount(1))
 
 		// Act
 		doc.invokeContextMenu(for: 0, andClick: "focus")
 
 		// Assert
-		XCTAssertFalse(doc.outline.menus["outline_context_menu"].exists)
+		XCTAssertTrue(doc.waitForContextMenuToDismiss())
+		XCTAssertTrue(doc.isPlaceholder())
+		XCTAssertEqual(doc.rowsCount, 0)
 	}
 
 	func test_contextMenu_openInNewWindow() {
@@ -201,7 +211,8 @@ extension macOSUITests {
 
 		let window = app.firstWindow()
 		let doc = DocumentPage(window: window)
-		app.press("t", modifierFlags: .command)
+		app.newItem()
+		XCTAssertTrue(doc.waitForRowsCount(1))
 		let expectedCount = app.windows().count + 1
 
 		// Act
@@ -209,6 +220,40 @@ extension macOSUITests {
 
 		// Assert
 		XCTAssertTrue(app.waitForWindowsCount(atLeast: expectedCount))
+	}
+}
+
+// MARK: - Toolbar
+extension macOSUITests {
+
+	func test_createItemsFromToolbar() {
+		// Arrange
+		let app = prepareApp()
+		app.newDoc()
+		let doc = DocumentPage(window: app.firstWindow())
+
+		// Act
+		doc.newItems(count: 2, in: nil)
+
+		// Assert
+		XCTAssertTrue(doc.waitForRowsCount(2))
+	}
+}
+
+// MARK: - Keyboard shortcuts
+extension macOSUITests {
+
+	func test_createItemWithShortcut() {
+		// Arrange
+		let app = prepareApp()
+		app.newDoc()
+		let doc = DocumentPage(window: app.firstWindow())
+
+		// Act
+		app.press("t", modifierFlags: .command)
+
+		// Assert
+		XCTAssertTrue(doc.waitForRowsCount(1))
 	}
 }
 

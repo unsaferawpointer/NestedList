@@ -41,6 +41,7 @@ private extension AppDelegate {
 		if let menu = NSApplication.shared.mainMenu {
 
 			let item = NSMenuItem()
+			item.identifier = .init("editor-menu")
 			item.title = "Editor"
 			item.submenu = MenuBuilder.build(
 				for: [

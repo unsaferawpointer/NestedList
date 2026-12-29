@@ -7,9 +7,11 @@
 
 import XCTest
 
+@MainActor
 final class DocumentPage {
 
-	let window: XCUIElement
+	private let window: XCUIElement
+	private let timeout: TimeInterval = 5
 
 	// MARK: - Initialization
 
@@ -21,60 +23,62 @@ final class DocumentPage {
 // MARK: - Public interface
 extension DocumentPage {
 
-	func createDocument() {
-		window.buttons["Create Document"].tap()
+	func createDocument(file: StaticString = #filePath, line: UInt = #line) {
+		let button = window.buttons["Create Document"]
+		guard require(button, "Create Document button", file: file, line: line) else { return }
+		button.tap()
 	}
 
-	func tapAddButton() {
-		let button = window.buttons.matching(identifier: "create-new-item").firstMatch
-		if button.waitForExistence(timeout: 2) {
-			button.tap()
-		} else {
-			XCTFail("Can`t find button")
-		}
+	func tapAddButton(file: StaticString = #filePath, line: UInt = #line) {
+		let button = window.toolbars.buttons["new-item"].firstMatch
+		guard require(button, "New Item toolbar button", file: file, line: line) else { return }
+		button.tap()
+		// The toolbar button and its menu action share the identifier "new-item".
+		tap(menuItem: "New Item…", file: file, line: line)
 	}
 
-	func contextMenu(for row: Int) {
-		let table = window.tables.firstMatch
-		guard table.waitForExistence(timeout: 0.1) else {
-			return XCTFail("Can`t find table")
-		}
-		let cell = table.cells.element(boundBy: row)
-		guard cell.waitForExistence(timeout: 0.1) else {
-			return XCTFail("Can`t find row")
-		}
+	func contextMenu(for row: Int, file: StaticString = #filePath, line: UInt = #line) {
+		guard let cell = cell(for: row, file: file, line: line) else { return }
 		cell.press(forDuration: 0.5)
 	}
 
-	func tap(menuItem id: String) {
-		let button = window.buttons.matching(identifier: id).firstMatch
-		if button.waitForExistence(timeout: 1) {
-			button.tap()
-		} else {
-			XCTFail("Can`t find button")
-		}
+	func tap(menuItem identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+		let button = window.buttons[identifier].firstMatch
+		guard require(button, "Menu item \(identifier)", file: file, line: line) else { return }
+		button.tap()
 	}
 
-	func text(for row: Int) -> String? {
-		let staticText = cell(for: row)?.staticTexts.element(boundBy: 0)
-		return staticText?.label
+	func text(for row: Int, file: StaticString = #filePath, line: UInt = #line) -> String? {
+		guard let cell = cell(for: row, file: file, line: line) else { return nil }
+		let title = cell.staticTexts["item-title"]
+		guard require(title, "Title of row \(row)", file: file, line: line) else { return nil }
+		return title.label
 	}
 
-	func detail(for row: Int) -> String? {
-		let staticText = cell(for: row)?.staticTexts.element(boundBy: 1)
-		return staticText?.label
+	func detail(for row: Int, file: StaticString = #filePath, line: UInt = #line) -> String? {
+		guard let cell = cell(for: row, file: file, line: line) else { return nil }
+		let note = cell.staticTexts["item-note"]
+		return note.exists ? note.label : nil
 	}
 }
 
 // MARK: - Helpers
 private extension DocumentPage {
 
-	func cell(for row: Int) -> XCUIElement? {
-		let table = window.tables.firstMatch
-		guard table.waitForExistence(timeout: 0.1) else {
-			XCTFail("Can`t find table")
+	func cell(for row: Int, file: StaticString, line: UInt) -> XCUIElement? {
+		guard row >= 0 else {
+			XCTFail("Invalid row index: \(row)", file: file, line: line)
 			return nil
 		}
-		return table.cells.element(boundBy: row)
+		let table = window.tables.firstMatch
+		guard require(table, "Document table", file: file, line: line) else { return nil }
+		let cell = table.cells.element(boundBy: row)
+		return require(cell, "Row \(row)", file: file, line: line) ? cell : nil
+	}
+
+	func require(_ element: XCUIElement, _ name: String, file: StaticString, line: UInt) -> Bool {
+		let exists = element.exists || element.waitForExistence(timeout: timeout)
+		XCTAssertTrue(exists, "\(name) is missing", file: file, line: line)
+		return exists
 	}
 }
