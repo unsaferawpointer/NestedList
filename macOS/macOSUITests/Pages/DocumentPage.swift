@@ -9,6 +9,8 @@ import XCTest
 
 final class DocumentPage {
 
+	static let resizeTolerance: CGFloat = 8
+
 	private let window: XCUIElement
 	private let timeout: TimeInterval = 5
 
@@ -108,6 +110,63 @@ extension DocumentPage {
 extension DocumentPage {
 
 	@discardableResult
+	func resize(to size: CGSize, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+		guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else {
+			XCTFail("Invalid window size: \(size)", file: file, line: line)
+			return false
+		}
+		guard require(window, "Document window", file: file, line: line) else { return false }
+
+		let currentSize = window.frame.size
+		let delta = CGVector(dx: size.width - currentSize.width, dy: size.height - currentSize.height)
+		let tolerance = Self.resizeTolerance
+		if abs(delta.dx) <= tolerance, abs(delta.dy) <= tolerance { return true }
+
+		let corner = window.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1))
+			.withOffset(CGVector(dx: -5, dy: -5))
+		let destination = corner.withOffset(delta)
+		corner.click(forDuration: 0.1, thenDragTo: destination)
+
+		if waitForWindowFrame(matching: { frame in
+			let actualSize = frame.size
+			return abs(actualSize.width - size.width) <= tolerance && abs(actualSize.height - size.height) <= tolerance
+		}) { return true }
+
+		let actual = window.exists ? "\(window.frame.size)" : "window is missing"
+		XCTFail("Expected window size \(size) (±\(tolerance) points), actual: \(actual)", file: file, line: line)
+		return false
+	}
+
+	/// Moves the top-left corner of the window to the given screen coordinates.
+	@discardableResult
+	func move(to origin: CGPoint, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+		guard origin.x.isFinite, origin.y.isFinite else {
+			XCTFail("Invalid window origin: \(origin)", file: file, line: line)
+			return false
+		}
+		guard require(window, "Document window", file: file, line: line) else { return false }
+
+		let initialFrame = window.frame
+		let delta = CGVector(dx: origin.x - initialFrame.minX, dy: origin.y - initialFrame.minY)
+		let tolerance: CGFloat = 2
+		if abs(delta.dx) <= tolerance, abs(delta.dy) <= tolerance { return true }
+
+		let titleBar = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+			.withOffset(CGVector(dx: 0, dy: 12))
+		let destination = titleBar.withOffset(delta)
+		titleBar.click(forDuration: 0.1, thenDragTo: destination)
+
+		if waitForWindowFrame(matching: { frame in
+			abs(frame.minX - origin.x) <= tolerance && abs(frame.minY - origin.y) <= tolerance
+				&& abs(frame.width - initialFrame.width) <= tolerance && abs(frame.height - initialFrame.height) <= tolerance
+		}) { return true }
+
+		let actual = window.exists ? "\(window.frame)" : "window is missing"
+		XCTFail("Expected window origin \(origin) and size \(initialFrame.size), actual: \(actual)", file: file, line: line)
+		return false
+	}
+
+	@discardableResult
 	func close(file: StaticString = #filePath, line: UInt = #line) -> Bool {
 		guard window.exists else { return true }
 		if contextMenu.exists {
@@ -192,6 +251,15 @@ extension DocumentPage {
 
 // MARK: - Helpers
 private extension DocumentPage {
+
+	func waitForWindowFrame(matching condition: @escaping (CGRect) -> Bool) -> Bool {
+		let predicate = NSPredicate { _, _ in
+			self.window.exists && condition(self.window.frame)
+		}
+		if predicate.evaluate(with: nil) { return true }
+		let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+		return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+	}
 
 	var outline: XCUIElement {
 		window.outlines.firstMatch

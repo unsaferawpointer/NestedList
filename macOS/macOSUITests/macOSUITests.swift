@@ -55,6 +55,8 @@ extension macOSUITests {
 
 		let window = app.firstWindow()
 		let doc = DocumentPage(window: window)
+		doc.move(to: .init(x: 256, y: 35))
+		doc.resize(to: .init(width: 640, height: 640))
 
 		// Assert
 		XCTAssertTrue(doc.checkTitle("Untitled"))
@@ -129,6 +131,44 @@ extension macOSUITests {
 
 		// Assert
 		XCTAssertTrue(app.waitUntilNoWindows())
+	}
+
+	func test_resizeWindow() {
+		// Arrange
+		let app = prepareApp()
+		app.newDoc()
+		let window = app.firstWindow()
+		let doc = DocumentPage(window: window)
+		let initialSize = window.frame.size
+		let targetSize = CGSize(width: initialSize.width + 80, height: initialSize.height + 60)
+
+		// Act
+		doc.resize(to: targetSize)
+
+		// Assert
+		let actualSize = window.frame.size
+		XCTAssertEqual(actualSize.width, targetSize.width, accuracy: DocumentPage.resizeTolerance)
+		XCTAssertEqual(actualSize.height, targetSize.height, accuracy: DocumentPage.resizeTolerance)
+	}
+
+	func test_moveWindow() {
+		// Arrange
+		let app = prepareApp()
+		app.newDoc()
+		let window = app.firstWindow()
+		let doc = DocumentPage(window: window)
+		let initialFrame = window.frame
+		let targetOrigin = CGPoint(x: initialFrame.minX + 80, y: initialFrame.minY - 60)
+
+		// Act
+		doc.move(to: targetOrigin)
+
+		// Assert
+		let actualFrame = window.frame
+		XCTAssertEqual(actualFrame.minX, targetOrigin.x, accuracy: 2)
+		XCTAssertEqual(actualFrame.minY, targetOrigin.y, accuracy: 2)
+		XCTAssertEqual(actualFrame.width, initialFrame.width, accuracy: 2)
+		XCTAssertEqual(actualFrame.height, initialFrame.height, accuracy: 2)
 	}
 }
 
