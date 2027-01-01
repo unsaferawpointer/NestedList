@@ -16,6 +16,7 @@ final class PathView: NSVisualEffectView {
 		view.pathStyle = .standard
 		view.controlSize = .mini
 		view.focusRingType = .none
+		view.setAccessibilityIdentifier("path-control")
 		view.target = self
 		view.action = #selector(pathControlDidClick(_:))
 		return view

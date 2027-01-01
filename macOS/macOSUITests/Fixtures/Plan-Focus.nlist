@@ -1,0 +1,403 @@
+{
+  "content" : {
+    "items" : [
+      {
+        "children" : [
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 200,
+                  "options" : 0,
+                  "text" : "Wake up by 7:00 AM"
+                },
+                "id" : "A0315B45-50F0-4B68-B691-15F2725964E3"
+              }
+            }
+          },
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 200,
+                  "options" : 0,
+                  "text" : "Nutritious breakfast"
+                },
+                "id" : "6043C9D3-EF1C-4EF0-B72F-F3FE3B9461E9"
+              }
+            }
+          },
+          {
+            "children" : [
+              {
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "options" : 0,
+                      "text" : "Stretching"
+                    },
+                    "id" : "B2F9981C-9B86-447C-8164-0D29B5E60651"
+                  }
+                }
+              }
+            ],
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 101,
+                  "note" : "2 Reps",
+                  "options" : 4,
+                  "text" : "Morning exercise (10 min)",
+                  "tintColor" : 10
+                },
+                "id" : "7F9E739A-D19A-43AF-AC92-CE5CE8D9A534"
+              }
+            }
+          }
+        ],
+        "value" : {
+          "item" : {
+            "content" : {
+              "iconName" : 21,
+              "options" : 0,
+              "text" : "Morning Rituals",
+              "tintColor" : 12
+            },
+            "id" : "E1D17058-39E0-45EE-8E44-54CD949960AE"
+          }
+        }
+      },
+      {
+        "children" : [
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 202,
+                  "options" : 0,
+                  "text" : "Prepare clothes for tomorrow",
+                  "tintColor" : 12
+                },
+                "id" : "5AF2B0AE-A074-4DBA-A221-CF85894562A3"
+              }
+            }
+          },
+          {
+            "children" : [
+              {
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "iconName" : 201,
+                      "options" : 0,
+                      "text" : "No screens 1 hour before bed"
+                    },
+                    "id" : "DBDC1B57-E714-4352-B42F-CE9E9C931953"
+                  }
+                }
+              },
+              {
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "iconName" : 201,
+                      "options" : 0,
+                      "text" : "Skincare routine"
+                    },
+                    "id" : "718A0C1A-2AB1-4296-B5D3-ADB79913741A"
+                  }
+                }
+              }
+            ],
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 201,
+                  "options" : 0,
+                  "text" : "Self-care"
+                },
+                "id" : "1A8BB122-62FF-4E79-9308-66EE4FE8FABC"
+              }
+            }
+          },
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 200,
+                  "options" : 0,
+                  "text" : "Lights out by 11:00 PM"
+                },
+                "id" : "1D5E50C5-114E-4800-9BDF-D7386563A06F"
+              }
+            }
+          }
+        ],
+        "value" : {
+          "item" : {
+            "content" : {
+              "iconName" : 67,
+              "options" : 0,
+              "text" : "Evening Routine",
+              "tintColor" : 18
+            },
+            "id" : "77DC9544-2904-412C-9D33-9353E3E5E718"
+          }
+        }
+      },
+      {
+        "children" : [
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "options" : 0,
+                  "text" : "Prepare lunch/dinner"
+                },
+                "id" : "29511C5E-39E7-4F27-828D-058BF70E6B19"
+              }
+            }
+          },
+          {
+            "children" : [
+              {
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "iconName" : 27,
+                      "options" : 1,
+                      "text" : "Take out trash",
+                      "tintColor" : 13
+                    },
+                    "id" : "8CF16E8A-0388-4057-8D36-84393207BA58"
+                  }
+                }
+              },
+              {
+                "children" : [
+                  {
+                    "value" : {
+                      "item" : {
+                        "content" : {
+                          "iconName" : 81,
+                          "options" : 1,
+                          "text" : "Wipe countertops",
+                          "tintColor" : 13
+                        },
+                        "id" : "2A46C954-20F3-4F32-AF93-18B64EE1C482"
+                      }
+                    }
+                  },
+                  {
+                    "value" : {
+                      "item" : {
+                        "content" : {
+                          "iconName" : 201,
+                          "options" : 0,
+                          "text" : "Wash dishes",
+                          "tintColor" : 14
+                        },
+                        "id" : "593CE0E3-AA2C-4574-BB76-771C26E73BA2"
+                      }
+                    }
+                  }
+                ],
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "iconName" : 22,
+                      "note" : "10 min",
+                      "options" : 0,
+                      "text" : "Kitchen",
+                      "tintColor" : 14
+                    },
+                    "id" : "68AB73CC-3799-45C9-8C61-65D26775525A"
+                  }
+                }
+              },
+              {
+                "children" : [
+                  {
+                    "value" : {
+                      "item" : {
+                        "content" : {
+                          "iconName" : 201,
+                          "options" : 0,
+                          "text" : "Dust surfaces",
+                          "tintColor" : 17
+                        },
+                        "id" : "69CFDECB-7A58-4023-B1D7-822024DD75B3"
+                      }
+                    }
+                  },
+                  {
+                    "value" : {
+                      "item" : {
+                        "content" : {
+                          "iconName" : 201,
+                          "options" : 0,
+                          "text" : "Vacuum floor",
+                          "tintColor" : 17
+                        },
+                        "id" : "44BFE0BF-F6DC-48E6-9BFC-9DC6BC6BEE79"
+                      }
+                    }
+                  }
+                ],
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "iconName" : 65,
+                      "note" : "15 min",
+                      "options" : 0,
+                      "text" : "Living room",
+                      "tintColor" : 17
+                    },
+                    "id" : "538C9223-7259-4015-BC4D-748ECE01F031"
+                  }
+                }
+              },
+              {
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "iconName" : 14,
+                      "options" : 0,
+                      "text" : "Put away laundry",
+                      "tintColor" : 12
+                    },
+                    "id" : "72839D25-708A-48C4-9EEE-F7019BCB0D95"
+                  }
+                }
+              }
+            ],
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 22,
+                  "options" : 0,
+                  "text" : "Quick cleaning",
+                  "tintColor" : 14
+                },
+                "id" : "5C02FA6E-3901-4828-A430-53536E7CBBF9"
+              }
+            }
+          },
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "options" : 0,
+                  "text" : "Outdoor walk (20+ min)"
+                },
+                "id" : "E1FAEC4C-7705-4BDE-9694-3BD9F34A662C"
+              }
+            }
+          },
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "options" : 0,
+                  "text" : "Drink 1.5L water"
+                },
+                "id" : "72755ADD-BF5D-4C9A-8D12-548378E92D86"
+              }
+            }
+          }
+        ],
+        "value" : {
+          "item" : {
+            "content" : {
+              "iconName" : 64,
+              "options" : 0,
+              "text" : "Home & Health",
+              "tintColor" : 14
+            },
+            "id" : "F7D62D38-25D6-4493-A958-BAE41A330E2E"
+          }
+        }
+      },
+      {
+        "children" : [
+          {
+            "children" : [
+              {
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "iconName" : 200,
+                      "options" : 0,
+                      "text" : "Report/project"
+                    },
+                    "id" : "70979961-BBFC-4A1A-8628-8D36982964CB"
+                  }
+                }
+              },
+              {
+                "value" : {
+                  "item" : {
+                    "content" : {
+                      "iconName" : 200,
+                      "options" : 0,
+                      "text" : "Calls/meetings"
+                    },
+                    "id" : "82581C19-7934-4421-84E2-763C86BB5C78"
+                  }
+                }
+              }
+            ],
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 15,
+                  "options" : 0,
+                  "text" : "Complete 3 key tasks",
+                  "tintColor" : 17
+                },
+                "id" : "1BAD07C0-B9F5-4D42-BE66-BCE20769D468"
+              }
+            }
+          },
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 200,
+                  "options" : 0,
+                  "text" : "Learning (courses/reading)"
+                },
+                "id" : "46B174C0-47EF-4D36-9D18-BD1B3172CCA3"
+              }
+            }
+          },
+          {
+            "value" : {
+              "item" : {
+                "content" : {
+                  "iconName" : 200,
+                  "options" : 0,
+                  "text" : "Check email"
+                },
+                "id" : "A5C49D1F-5CB8-4661-810E-175AE2900CA6"
+              }
+            }
+          }
+        ],
+        "value" : {
+          "item" : {
+            "content" : {
+              "iconName" : 35,
+              "options" : 0,
+              "text" : "Work/Study",
+              "tintColor" : 16
+            },
+            "id" : "5943A8C9-AC6B-4F4C-BBE2-007C09134A71"
+          }
+        }
+      }
+    ],
+    "uuid" : "1470CE45-9285-4E75-A97B-2965BC7D151B"
+  },
+  "version" : "3.0.0"
+}

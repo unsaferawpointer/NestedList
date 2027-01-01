@@ -1,0 +1,28 @@
+{
+  "configurations" : [
+    {
+      "id" : "2835950D-4426-4EC3-BAAA-CF21C8F6CFCA",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "language" : "en",
+    "region" : "US"
+  },
+  "testTargets" : [
+    {
+      "selectedTests" : [
+        "PromoScreenshotTests"
+      ],
+      "target" : {
+        "containerPath" : "container:macOS.xcodeproj",
+        "identifier" : "4C1F87EA2D458C020093C0BC",
+        "name" : "macOSUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

@@ -14,6 +14,9 @@
   },
   "testTargets" : [
     {
+      "skippedTests" : [
+        "PromoScreenshotTests"
+      ],
       "target" : {
         "containerPath" : "container:macOS.xcodeproj",
         "identifier" : "4C1F87EA2D458C020093C0BC",

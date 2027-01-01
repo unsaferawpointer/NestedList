@@ -108,6 +108,7 @@ private extension IconPicker {
 				} label: {
 					Image(systemName: "xmark")
 				}
+				.accessibilityIdentifier("icon-picker-cancel")
 			}
 			.sharedBackgroundVisibility(.hidden)
 		} else {
@@ -117,6 +118,7 @@ private extension IconPicker {
 				} label: {
 					Image(systemName: "xmark")
 				}
+				.accessibilityIdentifier("icon-picker-cancel")
 			}
 		}
 	}

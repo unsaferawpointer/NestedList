@@ -107,6 +107,7 @@ private extension ItemColorPicker {
 				} label: {
 					Image(systemName: "xmark")
 				}
+				.accessibilityIdentifier("color-picker-cancel")
 			}
 			.sharedBackgroundVisibility(.hidden)
 		} else {
@@ -116,6 +117,7 @@ private extension ItemColorPicker {
 				} label: {
 					Image(systemName: "xmark")
 				}
+				.accessibilityIdentifier("color-picker-cancel")
 			}
 		}
 	}

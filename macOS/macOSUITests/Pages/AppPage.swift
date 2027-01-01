@@ -44,6 +44,42 @@ extension AppPage {
 		}
 	}
 
+	func openDoc(at url: URL, file: StaticString = #filePath, line: UInt = #line) {
+		let expectedCount = app.windows.count + 1
+		openDoc()
+		let panel = app.windows["open-panel"]
+		guard panel.waitForExistence(timeout: 5) else {
+			return XCTFail("File > Open panel did not appear", file: file, line: line)
+		}
+
+		press("g", modifierFlags: [.command, .shift], file: file, line: line)
+		let location = panel.sheets["GoToWindow"]
+		guard location.waitForExistence(timeout: 5) else {
+			return XCTFail("Go to Folder did not appear: \(panel.debugDescription)", file: file, line: line)
+		}
+		let pathField = location.textFields["PathTextField"]
+		guard pathField.waitForExistence(timeout: 5) else {
+			return XCTFail("Go to Folder path field did not appear", file: file, line: line)
+		}
+		withASCIIInputSource(activity: "Enter fixture path", file: file, line: line) {
+			app.typeKey("a", modifierFlags: .command)
+			pathField.typeText(url.path)
+		}
+		XCTAssertEqual(pathField.value as? String, url.path, "Go to Folder path was entered incorrectly", file: file, line: line)
+		app.typeKey(.return, modifierFlags: [])
+		guard location.waitForNonExistence(timeout: 5) else {
+			return XCTFail("Go to Folder did not resolve \(url.path): \(location.debugDescription)", file: file, line: line)
+		}
+
+		let open = panel.buttons.matching(NSPredicate(format: "identifier IN %@ OR label == %@", ["OpenButton", "OKButton"], "Open")).firstMatch
+		guard open.waitForExistence(timeout: 5), open.wait(for: \.isEnabled, toEqual: true, timeout: 5) else {
+			return XCTFail("Open button is unavailable for \(url.path): \(panel.debugDescription)", file: file, line: line)
+		}
+		open.click()
+		XCTAssertTrue(panel.waitForNonExistence(timeout: 5), "Open panel did not close", file: file, line: line)
+		XCTAssertTrue(waitForWindowsCount(atLeast: expectedCount), "Document window did not open for \(url.path)", file: file, line: line)
+	}
+
 	func saveDoc() {
 		if !selectMenuItem("save-document", in: "file-menu") {
 			press("s", modifierFlags: .command)
@@ -107,6 +143,30 @@ extension AppPage {
 	}
 
 	func press(_ key: String, modifierFlags: XCUIElement.KeyModifierFlags, file: StaticString = #filePath, line: UInt = #line) {
+		withASCIIInputSource(activity: "Press \(key)", file: file, line: line) {
+			app.typeKey(key, modifierFlags: modifierFlags)
+		}
+	}
+
+	func waitUntilNoWindows() -> Bool {
+		if app.windows.count == 0 { return true }
+		let predicate = NSPredicate(format: "count == 0")
+		let expectation = XCTNSPredicateExpectation(predicate: predicate, object: app.windows)
+		return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
+	}
+
+	func waitForWindowsCount(atLeast count: Int) -> Bool {
+		if app.windows.count >= count { return true }
+		let predicate = NSPredicate(format: "count >= %d", count)
+		let expectation = XCTNSPredicateExpectation(predicate: predicate, object: app.windows)
+		return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
+	}
+}
+
+// MARK: - Private helpers
+private extension AppPage {
+
+	func withASCIIInputSource(activity: String, file: StaticString, line: UInt, action: () -> Void) {
 		if app.state != .runningForeground {
 			app.activate()
 		}
@@ -140,28 +200,10 @@ extension AppPage {
 		}
 		let originalID = inputSourceIdentifier(previousSource)
 		let activeID = inputSourceIdentifier(asciiSource)
-		XCTContext.runActivity(named: "Press \(key) using \(activeID), initial input source \(originalID)") { _ in
-			app.typeKey(key, modifierFlags: modifierFlags)
+		XCTContext.runActivity(named: "\(activity) using \(activeID), initial input source \(originalID)") { _ in
+			action()
 		}
 	}
-
-	func waitUntilNoWindows() -> Bool {
-		if app.windows.count == 0 { return true }
-		let predicate = NSPredicate(format: "count == 0")
-		let expectation = XCTNSPredicateExpectation(predicate: predicate, object: app.windows)
-		return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
-	}
-
-	func waitForWindowsCount(atLeast count: Int) -> Bool {
-		if app.windows.count >= count { return true }
-		let predicate = NSPredicate(format: "count >= %d", count)
-		let expectation = XCTNSPredicateExpectation(predicate: predicate, object: app.windows)
-		return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
-	}
-}
-
-// MARK: - Private helpers
-private extension AppPage {
 
 	func inputSourceIdentifier(_ source: TISInputSource) -> String {
 		guard let property = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) else { return "Unknown" }

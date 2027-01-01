@@ -54,6 +54,15 @@ class Document: NSDocument {
 		addWindowController(windowController)
 	}
 
+	#if DEBUG
+	override func showWindows() {
+		super.showWindows()
+		for window in windowControllers.compactMap(\.window) {
+			configureUITestingWindow(window)
+		}
+	}
+	#endif
+
 	override func data(ofType typeName: String) throws -> Data {
 		do {
 			return try storage.data(ofType: typeName)
@@ -95,4 +104,18 @@ private extension Document {
 		return windowController
 	}
 
+	#if DEBUG
+	func configureUITestingWindow(_ window: NSWindow) {
+		let environment = ProcessInfo.processInfo.environment
+		guard CommandLine.arguments.contains("--UITesting"),
+			  let width = environment["document_window_width"].flatMap(Double.init),
+			  let height = environment["document_window_height"].flatMap(Double.init),
+			  width.isFinite, height.isFinite,
+			  width >= window.minSize.width, height >= window.minSize.height else {
+			return
+		}
+		window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: width, height: height)), display: true)
+		window.center()
+	}
+	#endif
 }

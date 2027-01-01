@@ -74,9 +74,7 @@ extension DocumentPage {
 	func rightClick(_ index: Int?, file: StaticString = #filePath, line: UInt = #line) -> Bool {
 		if let index {
 			guard let row = row(for: index, file: file, line: line) else { return false }
-			let cell = row.cells.firstMatch
-			guard require(cell, "Cell of row \(index)", file: file, line: line) else { return false }
-			cell.rightClick()
+			return rightClick(row: row, file: file, line: line)
 		} else {
 			let placeholder = window.groups["document-placeholder"]
 			guard require(placeholder, "Document placeholder", file: file, line: line) else { return false }
@@ -98,6 +96,24 @@ extension DocumentPage {
 	func disclosedChildRowsCount(for index: Int, file: StaticString = #filePath, line: UInt = #line) -> Int {
 		guard let row = row(for: index, file: file, line: line) else { return 0 }
 		return row.disclosedChildRows.count
+	}
+
+	@discardableResult
+	func collapseItem(withTitle title: String, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+		guard let row = row(withTitle: title, file: file, line: line) else { return false }
+		let disclosure = row.disclosureTriangles.firstMatch
+		guard require(disclosure, "Disclosure triangle of \(title)", file: file, line: line) else { return false }
+
+		let predicate = NSPredicate { _, _ in
+			disclosure.exists && String(describing: disclosure.value ?? "") == "0"
+		}
+		if predicate.evaluate(with: nil) { return true }
+
+		disclosure.click()
+		let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+		let collapsed = XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+		XCTAssertTrue(collapsed, "Item \(title) did not collapse", file: file, line: line)
+		return collapsed
 	}
 
 	func isPlaceholder() -> Bool {
@@ -230,9 +246,13 @@ extension DocumentPage {
 
 	func invokeContextMenu(for index: Int, andClick item: String, file: StaticString = #filePath, line: UInt = #line) {
 		guard rightClick(index, file: file, line: line) else { return }
-		let element = contextMenu.menuItems[item]
-		guard require(element, "Context menu item \(item)", file: file, line: line) else { return }
-		element.click()
+		clickContextMenuItem(item, file: file, line: line)
+	}
+
+	func invokeContextMenu(forItemWithTitle title: String, andClick item: String, file: StaticString = #filePath, line: UInt = #line) {
+		guard let row = row(withTitle: title, file: file, line: line),
+			  rightClick(row: row, file: file, line: line) else { return }
+		clickContextMenuItem(item, file: file, line: line)
 	}
 
 	func checkMenuItem(with id: String, title: String, isEnabled: Bool, file: StaticString = #filePath, line: UInt = #line) {
@@ -287,6 +307,24 @@ private extension DocumentPage {
 		}
 		let row = rows.element(boundBy: index)
 		return require(row, "Row \(index)", file: file, line: line) ? row : nil
+	}
+
+	func row(withTitle title: String, file: StaticString, line: UInt) -> XCUIElement? {
+		let row = rows.containing(NSPredicate(format: "value == %@", title)).firstMatch
+		return require(row, "Row titled \(title)", file: file, line: line) ? row : nil
+	}
+
+	func rightClick(row: XCUIElement, file: StaticString, line: UInt) -> Bool {
+		let cell = row.cells.firstMatch
+		guard require(cell, "Cell of document row", file: file, line: line) else { return false }
+		cell.rightClick()
+		return require(contextMenu, "Document context menu", file: file, line: line)
+	}
+
+	func clickContextMenuItem(_ item: String, file: StaticString, line: UInt) {
+		let element = contextMenu.menuItems[item]
+		guard require(element, "Context menu item \(item)", file: file, line: line) else { return }
+		element.click()
 	}
 
 	func require(_ element: XCUIElement, _ name: String, file: StaticString, line: UInt) -> Bool {
